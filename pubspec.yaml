@@ -1,5 +1,5 @@
 name: flutter_ml_text_recognition
-description: "A new Flutter project."
+description: "Flutter app that reads text from photos with Google ML Kit."
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
@@ -11,7 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
+  material_ui: ^1.14.0
 
   # ML Kit
   google_mlkit_text_recognition: ^0.15.0
@@ -25,17 +25,12 @@ dependencies:
   # State Management
   flutter_riverpod: ^3.0.3
 
-  # File handling
-  path_provider: ^2.1.5
-  path: ^1.9.1
 
-  # Logging
-  logger: ^2.6.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true

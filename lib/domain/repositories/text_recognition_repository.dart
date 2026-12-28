@@ -1,7 +1,5 @@
-import 'package:image_picker/image_picker.dart';
-
-import '../entities/recognized_text.dart';
-
-abstract class TextRecognitionRepository {
-  Future<RecognizedTextEntity> recognizeText(XFile imageFile);
+/// Reads the text in an image.
+abstract interface class TextRecognitionRepository {
+  /// Throws a `NoTextFoundException` when the image has no text.
+  Future<String> recognizeText(String imagePath);
 }

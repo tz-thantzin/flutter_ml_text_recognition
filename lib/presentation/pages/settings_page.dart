@@ -1,32 +1,28 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/utils/widget_extensions.dart';
-import '../viewmodels/text_recognition_viewmodel.dart';
 
-class SettingsPage extends ConsumerWidget {
+class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final viewModel = ref.read(textRecognitionViewModelProvider.notifier);
-
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Permissions Settings')),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          _PermissionTile(
+          const _PermissionTile(
             title: 'Camera Permission',
             permission: Permission.camera,
-            viewModel: viewModel,
           ).withVerticalSpace(10),
-          _PermissionTile(
-            title: 'Photo/Gallery Permission',
-            permission: Permission.photos,
-            viewModel: viewModel,
-          ),
+          // Android opens its own photo picker, which needs no permission.
+          if (Theme.of(context).platform == TargetPlatform.iOS)
+            const _PermissionTile(
+              title: 'Photo/Gallery Permission',
+              permission: Permission.photos,
+            ),
         ],
       ),
     );
@@ -36,13 +32,8 @@ class SettingsPage extends ConsumerWidget {
 class _PermissionTile extends StatefulWidget {
   final String title;
   final Permission permission;
-  final TextRecognitionViewModel viewModel;
 
-  const _PermissionTile({
-    required this.title,
-    required this.permission,
-    required this.viewModel,
-  });
+  const _PermissionTile({required this.title, required this.permission});
 
   @override
   State<_PermissionTile> createState() => _PermissionTileState();
@@ -51,24 +42,30 @@ class _PermissionTile extends StatefulWidget {
 class _PermissionTileState extends State<_PermissionTile> {
   PermissionStatus _status = PermissionStatus.denied;
 
+  // Updates the tile when the user comes back from the system settings.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _checkPermissionStatus);
     _checkPermissionStatus();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _checkPermissionStatus() async {
     final status = await widget.permission.status;
-    setState(() {
-      _status = status;
-    });
+    if (mounted) setState(() => _status = status);
   }
 
   Future<void> _requestPermission() async {
     final status = await widget.permission.request();
-    setState(() {
-      _status = status;
-    });
+    if (mounted) setState(() => _status = status);
   }
 
   Widget _buildActionChip() {
@@ -82,9 +79,7 @@ class _PermissionTileState extends State<_PermissionTile> {
       return ActionChip(
         label: const Text('Open Settings'),
         avatar: const Icon(Icons.settings, size: 18),
-        onPressed: () {
-          openAppSettings();
-        },
+        onPressed: openAppSettings,
       );
     } else {
       return ActionChip(

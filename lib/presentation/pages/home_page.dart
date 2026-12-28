@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/utils/widget_extensions.dart';
 import '../viewmodels/text_recognition_viewmodel.dart';
@@ -32,9 +33,10 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Text Recognizer 📝'),
+        title: const Text('Text Recognizer'),
         actions: [
           IconButton(
+            tooltip: 'Permissions',
             icon: const Icon(Icons.settings),
             onPressed: () {
               Navigator.of(context).push(
@@ -94,9 +96,8 @@ class HomePage extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               constraints: const BoxConstraints(minHeight: 150),
-              child: Text(
-                state.recognizedText?.text ??
-                    "Pick an image to recognize text.",
+              child: SelectableText(
+                state.text ?? 'Pick an image to recognize text.',
                 style: const TextStyle(fontSize: 16),
               ),
             ),
@@ -110,15 +111,24 @@ class HomePage extends ConsumerWidget {
     BuildContext context,
     TextRecognitionViewModel viewModel,
   ) async {
-    final granted = await viewModel.checkCameraPermission();
-    if (granted) {
+    final status = await Permission.camera.request();
+    if (status.isGranted) {
       await viewModel.pickImage(ImageSource.camera);
-    } else {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Camera permission is required.")),
-        );
-      }
+      return;
     }
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Camera permission is required.'),
+        // The system no longer asks after the user refused for good.
+        action: status.isPermanentlyDenied
+            ? const SnackBarAction(
+                label: 'Settings',
+                onPressed: openAppSettings,
+              )
+            : null,
+      ),
+    );
   }
 }
