@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 extension WidgetExtensions on Widget {
+  /// Adds vertical spacing below the widget.
   Widget withVerticalSpace(double height) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -9,21 +10,5 @@ extension WidgetExtensions on Widget {
         SizedBox(height: height),
       ],
     );
-  }
-
-  /// Adds horizontal spacing after the widget.
-  Widget withHorizontalSpace(double width) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        this,
-        SizedBox(width: width),
-      ],
-    );
-  }
-
-  /// Wraps the widget in a Padding.
-  Widget padded(EdgeInsetsGeometry padding) {
-    return Padding(padding: padding, child: this);
   }
 }

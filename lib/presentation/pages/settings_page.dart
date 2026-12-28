@@ -1,7 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter_ml_text_recognition/core/utils/widget_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-import '../../core/utils/widget_extensions.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -30,10 +31,10 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _PermissionTile extends StatefulWidget {
+  const _PermissionTile({required this.title, required this.permission});
+
   final String title;
   final Permission permission;
-
-  const _PermissionTile({required this.title, required this.permission});
 
   @override
   State<_PermissionTile> createState() => _PermissionTileState();
@@ -48,8 +49,8 @@ class _PermissionTileState extends State<_PermissionTile> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _checkPermissionStatus);
-    _checkPermissionStatus();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    unawaited(_refresh());
   }
 
   @override
@@ -58,36 +59,11 @@ class _PermissionTileState extends State<_PermissionTile> {
     super.dispose();
   }
 
-  Future<void> _checkPermissionStatus() async {
-    final status = await widget.permission.status;
-    if (mounted) setState(() => _status = status);
-  }
+  Future<void> _refresh() => _update(widget.permission.status);
 
-  Future<void> _requestPermission() async {
-    final status = await widget.permission.request();
+  Future<void> _update(Future<PermissionStatus> request) async {
+    final status = await request;
     if (mounted) setState(() => _status = status);
-  }
-
-  Widget _buildActionChip() {
-    if (_status.isGranted) {
-      return Chip(
-        label: const Text('Granted'),
-        backgroundColor: Colors.green.shade100,
-        avatar: const Icon(Icons.check, size: 18),
-      );
-    } else if (_status.isPermanentlyDenied) {
-      return ActionChip(
-        label: const Text('Open Settings'),
-        avatar: const Icon(Icons.settings, size: 18),
-        onPressed: openAppSettings,
-      );
-    } else {
-      return ActionChip(
-        label: const Text('Grant Permission'),
-        avatar: const Icon(Icons.lock_open, size: 18),
-        onPressed: _requestPermission,
-      );
-    }
   }
 
   @override
@@ -96,8 +72,27 @@ class _PermissionTileState extends State<_PermissionTile> {
       child: ListTile(
         title: Text(widget.title),
         subtitle: Text('Current status: ${_status.name.toUpperCase()}'),
-        trailing: _buildActionChip(),
-        onTap: _checkPermissionStatus, // Refresh on tap
+        trailing: switch (_status) {
+          // On iOS, limited means that the user shared only some photos.
+          PermissionStatus.granted ||
+          PermissionStatus.limited ||
+          PermissionStatus.provisional => Chip(
+            label: const Text('Granted'),
+            backgroundColor: Colors.green.shade100,
+            avatar: const Icon(Icons.check, size: 18),
+          ),
+          PermissionStatus.permanentlyDenied => const ActionChip(
+            label: Text('Open Settings'),
+            avatar: Icon(Icons.settings, size: 18),
+            onPressed: openAppSettings,
+          ),
+          PermissionStatus.denied || PermissionStatus.restricted => ActionChip(
+            label: const Text('Grant Permission'),
+            avatar: const Icon(Icons.lock_open, size: 18),
+            onPressed: () => _update(widget.permission.request()),
+          ),
+        },
+        onTap: _refresh,
       ),
     );
   }

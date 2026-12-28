@@ -1,8 +1,7 @@
+import 'package:flutter_ml_text_recognition/data/datasources/text_recognition_data_source.dart';
+import 'package:flutter_ml_text_recognition/domain/no_text_found_exception.dart';
+import 'package:flutter_ml_text_recognition/domain/repositories/text_recognition_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../domain/no_text_found_exception.dart';
-import '../../domain/repositories/text_recognition_repository.dart';
-import '../datasources/text_recognition_data_source.dart';
 
 final textRecognitionRepositoryProvider = Provider<TextRecognitionRepository>(
   (ref) => const TextRecognitionRepositoryImpl(TextRecognitionDataSource()),

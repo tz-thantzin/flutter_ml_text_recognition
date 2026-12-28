@@ -1,8 +1,7 @@
+import 'package:flutter_ml_text_recognition/data/repositories/text_recognition_repository_impl.dart';
+import 'package:flutter_ml_text_recognition/domain/no_text_found_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-
-import '../../data/repositories/text_recognition_repository_impl.dart';
-import '../../domain/no_text_found_exception.dart';
 
 final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 
